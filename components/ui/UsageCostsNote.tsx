@@ -38,7 +38,12 @@ export function UsageCostsNote({
   return (
     <p className={`text-body-sm ${textClass} ${className}`}>
       {prefix}{" "}
-      <Link href="/price-sheet" className={linkClass}>
+      <Link
+        href="/price-sheet"
+        target="_blank"
+        rel="noopener"
+        className={linkClass}
+      >
         See the price sheet
       </Link>
       .
