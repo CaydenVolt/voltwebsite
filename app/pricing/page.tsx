@@ -4,6 +4,7 @@ import { Section } from "@/components/ui/Section";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { Button } from "@/components/ui/Button";
 import { Reveal } from "@/components/ui/Reveal";
+import { UsageCostsNote } from "@/components/ui/UsageCostsNote";
 import { DitheredImage } from "@/components/ui/DitheredImage";
 import { ProductIcon } from "@/components/ui/ProductIcon";
 import { FAQ } from "@/components/sections/FAQ";
@@ -258,9 +259,11 @@ function PlanCard({
         </Button>
       </div>
 
-      <p className="mt-5 text-body-sm text-muted">
-        Pass-through phone and messaging billed on top at cost.
-      </p>
+      <UsageCostsNote
+        prefix="Phone, SMS, email and AI usage run on top of the plan at cost."
+        tone="ink"
+        className="mt-5"
+      />
     </div>
   );
 }

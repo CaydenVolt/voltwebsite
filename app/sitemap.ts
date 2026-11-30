@@ -83,6 +83,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${base}/terms`, lastModified: now, changeFrequency: "yearly", priority: 0.2 },
     { url: `${base}/privacy`, lastModified: now, changeFrequency: "yearly", priority: 0.2 },
     { url: `${base}/dpa`, lastModified: now, changeFrequency: "yearly", priority: 0.2 },
+    /* Pass-through usage costs. Transparency page linked from every surface
+       that bills for carrier/platform/AI usage. */
+    { url: `${base}/price-sheet`, lastModified: now, changeFrequency: "monthly", priority: 0.4 },
     ...getAllPages().map((p) => ({
       url: `${base}${productHref(p.slug)}`,
       lastModified: now,

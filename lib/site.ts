@@ -134,6 +134,7 @@ export const SITE = {
   legal: [
     { label: "Privacy", href: "/privacy" },
     { label: "Terms", href: "/terms" },
+    { label: "Price sheet", href: "/price-sheet" },
     /* Cookies are covered as a section of the privacy policy rather than in a
        document of their own, so this is a deep link rather than a page. The
        fragment is the `cookies-and-tracking` section id in

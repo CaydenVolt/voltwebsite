@@ -9,6 +9,28 @@ import { ProductRow } from "@/components/products/ProductRow";
 import { ProductMediaView } from "@/components/sections/services/Media";
 import { ProductStats } from "@/components/sections/services/Stats";
 import { FinalCTA } from "@/components/sections/FinalCTA";
+import { UsageCostsNote } from "@/components/ui/UsageCostsNote";
+
+/**
+ * Products whose delivery hits a metered carrier, platform or AI model and
+ * therefore sits on top of the plan at pass-through cost. A page for any
+ * slug in this set renders a UsageCostsNote just before the final CTA so
+ * the price-sheet link is in front of a visitor before they book the call.
+ *
+ * Slugs NOT in this set are either static deliverables (website, on-site
+ * SEO, GBP optimization, advanced SEO) or run on a separate billing arm
+ * (google-ads-management: ad spend goes straight to Google).
+ */
+const USAGE_DEPENDENT_SLUGS = new Set([
+  "missed-call-text-back",
+  "automated-lead-follow-up",
+  "all-in-one-inbox",
+  "five-star-review-funnel",
+  "reactivation-campaigns",
+  "automated-referrals",
+  "ai-lead-nurturing",
+  "ai-booking-bot",
+]);
 import { pad } from "@/lib/format";
 import { bookingHref } from "@/lib/site";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -228,6 +250,20 @@ export default async function ProductPage(props: PageProps<"/products/[slug]">) 
           </Reveal>
         </Section>
       )}
+
+      {USAGE_DEPENDENT_SLUGS.has(product.slug) ? (
+        <Section rule="top" rhythm="sm" aria-label="Usage costs">
+          <UsageCostsNote
+            prefix={
+              product.slug === "ai-lead-nurturing" || product.slug === "ai-booking-bot"
+                ? "This product sends messages and runs on AI models, which are billed on top of your plan at what we pay."
+                : product.slug === "missed-call-text-back" || product.slug === "all-in-one-inbox"
+                ? "Each text, call and inbound minute runs through your Volt number and is billed on top of your plan at what the carriers charge."
+                : "Each text and email this product sends is billed on top of your plan at what the carriers and providers charge."
+            }
+          />
+        </Section>
+      ) : null}
 
       <FinalCTA />
     </main>
