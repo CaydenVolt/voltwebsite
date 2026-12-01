@@ -17,11 +17,17 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        /* `/video-vsl` is an unlisted sales-letter page handed out by direct
+        /* `/_next/` came OFF the disallow list on 2026-12-01: blocking it
+           also blocks /_next/image (the next/image optimizer endpoint) and
+           the compiled JS/CSS bundles. Googlebot needs both to render the
+           site for the mobile-friendly assessment and to see the real LCP
+           image on every page. Keeping it out at the robots layer was a
+           quiet crawl-side own goal on a two-month-old domain.
+           `/video-vsl` is an unlisted sales-letter page handed out by direct
            link only. It also carries `noindex, nofollow` in its own
            metadata; this entry stops the crawl before the fetch, which is
            the belt to that suspenders. Not a security boundary. */
-        disallow: ["/_next/", "/press", "/video-vsl"],
+        disallow: ["/press", "/video-vsl"],
       },
     ],
     sitemap: `${SITE.url}/sitemap.xml`,

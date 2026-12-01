@@ -6,7 +6,7 @@ import { Reveal } from "@/components/ui/Reveal";
 import { Button } from "@/components/ui/Button";
 import { FinalCTA } from "@/components/sections/FinalCTA";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { absolute, breadcrumbSchema, faqSchema } from "@/lib/seo";
+import { absolute, breadcrumbSchema, faqSchema, toolSchema } from "@/lib/seo";
 import { TrustStrip } from "@/components/site/TrustStrip";
 import { bookingHref } from "@/lib/site";
 import { toolHref, type Tool } from "@/lib/content/tools";
@@ -29,6 +29,7 @@ export function ToolPage({ tool, calculator }: { tool: Tool; calculator: ReactNo
             { name: tool.title, path: toolHref(tool.slug) },
           ]),
           faqSchema(tool.faq, absolute(toolHref(tool.slug))),
+          toolSchema(tool),
         ]}
       />
 

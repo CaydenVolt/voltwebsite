@@ -49,7 +49,7 @@ export function AsciiArt({ className }: { className?: string }) {
       loop
       muted
       playsInline
-      preload="auto"
+      preload="metadata"
       aria-label={"Two hands reaching toward each other, animated ASCII art"}
       style={{
         display: "block",

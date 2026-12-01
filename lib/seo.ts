@@ -1,6 +1,6 @@
 import { SITE, realSocial } from "@/lib/site";
 import { getPublicProducts, type ProductPage } from "@/lib/content/products";
-import { PLAN, formatPrice } from "@/lib/content/pricing";
+import { PLAN, PLANS, formatPrice, type Plan } from "@/lib/content/pricing";
 import { AUTHOR, authorHref, categoryHref, getCategory, plain, postHref, type Post } from "@/lib/content/blog";
 import { LEGAL } from "@/lib/content/legal";
 
@@ -52,7 +52,12 @@ export function organizationSchema() {
   const sameAs = organizationSameAs();
   return {
     "@context": "https://schema.org",
-    "@type": "Organization",
+    // Union type so Google reads Volt as both a generic Organization AND a
+    // ProfessionalService (the right subtype for a marketing agency that
+    // delivers a service rather than a product off a shelf). Not a
+    // LocalBusiness — Volt has no storefront a homeowner walks into. Added
+    // 2026-12-01 as part of the SEO pass.
+    "@type": ["Organization", "ProfessionalService"],
     "@id": ORG_ID,
     name: SITE.name,
     // Legal registered entity shown separately from the public brand so a
@@ -153,27 +158,66 @@ export function productSchema(product: ProductPage) {
   };
 }
 
-/** The plan, with its price. Placeholder price until PLAN.price is real. */
-export function planOfferSchema() {
+/**
+ * One Product+Offer per plan. On 2026-12-01 this replaced the single
+ * `Offer` entry that only published the Core plan: the pricing page now
+ * carries three plans (Basic $150, Core $297, Leadflow $500 + fee), and
+ * only publishing one of them left the other two invisible to Google
+ * Shopping, merchant listings and the AI answer engines that lean on
+ * Product/Offer pairs to price-compare SaaS.
+ *
+ * Each plan emits as a `Product` whose `offers` is the monthly rate as a
+ * `UnitPriceSpecification`. Lead Generation (the plan that has a
+ * `performanceFee`) also carries a short string in the offer description
+ * naming the per-booked-appointment fee and the client-funded lead budget,
+ * so a parser summarising the plan does not quote the base price as if it
+ * were the whole price.
+ */
+export function planOfferSchemas() {
+  return PLANS.map((plan) => productForPlan(plan));
+}
+
+/** Single-plan variant for callers that want one plan's Product entity. */
+export function planOfferSchema(plan: Plan = PLAN) {
+  return productForPlan(plan);
+}
+
+function productForPlan(plan: Plan) {
+  const url = absolute("/pricing");
+  const baseDescription =
+    plan.subheading ??
+    `${SITE.name}'s ${plan.name} plan on one monthly subscription.`;
+  const extra = plan.performanceFee
+    ? ` Plus ${formatPrice({ ...plan, price: plan.performanceFee.amount })} per ${plan.performanceFee.unit}${
+        plan.clientBudgetRequired ? ", plus the client-funded lead budget" : ""
+      }.`
+    : "";
   return {
     "@context": "https://schema.org",
-    "@type": "Offer",
-    "@id": `${absolute("/pricing")}#offer`,
-    name: `${SITE.name}: ${formatPrice()} a month`,
-    description: `Every product in the system on one monthly subscription${
-      PLAN.setupFee === null ? ", with no setup fee" : ""
-    }.`,
-    price: String(PLAN.price),
-    priceCurrency: PLAN.currency,
-    url: absolute("/pricing"),
-    availability: "https://schema.org/InStock",
-    seller: { "@id": ORG_ID },
-    priceSpecification: {
-      "@type": "UnitPriceSpecification",
-      price: String(PLAN.price),
-      priceCurrency: PLAN.currency,
-      unitCode: "MON",
-      billingIncrement: 1,
+    "@type": "Product",
+    "@id": `${url}#plan-${plan.id}`,
+    name: `${SITE.name} ${plan.name}`,
+    description: `${baseDescription}${extra}`,
+    brand: { "@id": ORG_ID },
+    url,
+    offers: {
+      "@type": "Offer",
+      "@id": `${url}#offer-${plan.id}`,
+      name: `${plan.name}: ${formatPrice(plan)} a month${
+        plan.performanceFee ? " base" : ""
+      }`,
+      price: String(plan.price),
+      priceCurrency: plan.currency,
+      url,
+      availability: "https://schema.org/InStock",
+      seller: { "@id": ORG_ID },
+      priceSpecification: {
+        "@type": "UnitPriceSpecification",
+        price: String(plan.price),
+        priceCurrency: plan.currency,
+        unitCode: "MON",
+        billingIncrement: 1,
+      },
     },
   };
 }
@@ -207,6 +251,45 @@ export function breadcrumbSchema(trail: readonly { name: string; path: string }[
       name: step.name,
       item: absolute(step.path),
     })),
+  };
+}
+
+/* ------------------------------------------- calculator / tool schema */
+
+/**
+ * WebApplication schema for a free interactive calculator under /tools/*.
+ *
+ * The /tools/ URLs are standalone calculators (lead cost, close rate,
+ * speed to lead, etc.) that previously emitted only breadcrumb + FAQPage
+ * schema. "Solar X calculator" style queries pull interactive-tool rich
+ * results in Google, and 18 calculator pages were sitting unmarked for
+ * that result type. Added 2026-12-01.
+ *
+ * `applicationCategory: "FinanceApplication"` is the category Google maps
+ * to the free-tools rich-result variant for financial calculators. The
+ * free `offers` is required for the rich result to render; without it
+ * the Product check fails and the eligibility drops.
+ */
+export function toolSchema(tool: { slug: string; title: string; metaDescription?: string }) {
+  const url = absolute(`/tools/${tool.slug}`);
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "@id": `${url}#tool`,
+    name: tool.title,
+    url,
+    applicationCategory: "FinanceApplication",
+    operatingSystem: "Web Browser",
+    browserRequirements: "Requires JavaScript",
+    description: tool.metaDescription ?? `${tool.title}, from ${SITE.name}.`,
+    isAccessibleForFree: true,
+    inLanguage: "en-US",
+    publisher: { "@id": ORG_ID },
+    offers: {
+      "@type": "Offer",
+      price: "0",
+      priceCurrency: "USD",
+    },
   };
 }
 

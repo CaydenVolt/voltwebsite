@@ -11,7 +11,7 @@ import { FAQ } from "@/components/sections/FAQ";
 import { FinalCTA } from "@/components/sections/FinalCTA";
 import { PaidAds } from "@/components/sections/PaidAds";
 import { pad } from "@/lib/format";
-import { SITE, bookingHref } from "@/lib/site";
+import { bookingHref } from "@/lib/site";
 import { getAddonServices, getPublicProducts, productHref } from "@/lib/content/products";
 import {
   BASIC_PLAN,
@@ -28,29 +28,26 @@ import {
   type Plan,
 } from "@/lib/content/pricing";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { absolute, faqSchema, planOfferSchema } from "@/lib/seo";
+import { absolute, breadcrumbSchema, faqSchema, pageMetadata, planOfferSchemas } from "@/lib/seo";
 import { TrustStrip } from "@/components/site/TrustStrip";
 
+/**
+ * Metadata routes through `pageMetadata()` on 2026-12-01 so the pricing
+ * page carries the same canonical/hreflang/x-default/twitter card shape
+ * every other commercial page has. Previously a hand-rolled version
+ * omitted `languages.en-US` and the Twitter card, which was quietly
+ * costing US-audience signal on the top commercial URL.
+ */
 const TITLE = `Pricing: three plans from ${formatPrice(BASIC_PLAN)} a month, website included`;
 const DESCRIPTION = `Three plans for US solar companies — Basic at ${formatPrice(BASIC_PLAN)} a month, Core at ${formatPrice(CORE_PLAN)}, Leadflow at ${formatPrice(LEADFLOW_PLAN)} plus budget and a per-appointment fee. Website build is included free on every plan. No contracts${
   PLAN.setupFee === null ? ", no setup fee" : ""
 }.`;
 
-export function generateMetadata(): Metadata {
-  const url = `${SITE.url}/pricing`;
-  return {
-    title: TITLE,
-    description: DESCRIPTION,
-    alternates: { canonical: url },
-    openGraph: {
-      title: TITLE,
-      description: DESCRIPTION,
-      url,
-      siteName: SITE.name,
-      type: "website",
-    },
-  };
-}
+export const metadata: Metadata = pageMetadata({
+  title: TITLE,
+  description: DESCRIPTION,
+  path: "/pricing",
+});
 
 /** The price as a typographic statement: symbol small, digits enormous, interval small, one baseline. */
 function Price({ plan = PLAN, className = "" }: { plan?: Plan; className?: string }) {
@@ -301,7 +298,16 @@ export default function PricingPage() {
 
   return (
     <main className="flex-1">
-      <JsonLd data={[planOfferSchema(), faqSchema(PRICING_FAQ, absolute("/pricing"))]} />
+      <JsonLd
+        data={[
+          breadcrumbSchema([
+            { name: "Home", path: "/" },
+            { name: "Pricing", path: "/pricing" },
+          ]),
+          ...planOfferSchemas(),
+          faqSchema(PRICING_FAQ, absolute("/pricing")),
+        ]}
+      />
       <div aria-hidden className="h-nav-condensed" />
       <TrustStrip />
 

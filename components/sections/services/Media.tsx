@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import type { ReactNode } from "react";
+import Image from "next/image";
 import { Clip } from "@/components/sections/services/Clip";
 import { Video } from "@/components/sections/services/Video";
 import { DitheredImage } from "@/components/ui/DitheredImage";
@@ -80,15 +81,20 @@ function imageSize(file: string): { width: number; height: number } | null {
  */
 function Shot({ src, alt }: { src: string; alt: string }) {
   const size = imageSize(path.join(process.cwd(), "public", src));
+  if (!size) return null;
+  // Routes through next/image on 2026-12-01 (was raw <img>). The homepage
+  // and every /products/[slug] page carried these screenshots as original
+  // PNGs; the optimizer serves AVIF/WebP, which typically saves 60-80% of
+  // bytes. `sizes` reflects the real layout: half-column on lg-and-up
+  // product rails, full column below. Lazy by default; priority not needed
+  // because these sit below the fold.
   return (
-    /* eslint-disable-next-line @next/next/no-img-element */
-    <img
+    <Image
       src={src}
       alt={alt}
-      width={size?.width}
-      height={size?.height}
-      loading="lazy"
-      decoding="async"
+      width={size.width}
+      height={size.height}
+      sizes="(min-width: 1024px) 50vw, 100vw"
       className="block h-auto w-full"
     />
   );
