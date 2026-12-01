@@ -5,7 +5,7 @@ import { SectionLabel } from "@/components/ui/SectionLabel";
 import { Reveal } from "@/components/ui/Reveal";
 import { FinalCTA } from "@/components/sections/FinalCTA";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { breadcrumbSchema, pageMetadata } from "@/lib/seo";
+import { breadcrumbSchema, collectionPageSchema, pageMetadata } from "@/lib/seo";
 import { TrustStrip } from "@/components/site/TrustStrip";
 import { getStates, stateHref } from "@/lib/content/states";
 import { pad } from "@/lib/format";
@@ -31,10 +31,19 @@ export default function SolarByStateIndex() {
   return (
     <main className="flex-1">
       <JsonLd
-        data={breadcrumbSchema([
-          { name: "Home", path: "/" },
-          { name: "Solar by state", path: "/solar" },
-        ])}
+        data={[
+          breadcrumbSchema([
+            { name: "Home", path: "/" },
+            { name: "Solar by state", path: "/solar" },
+          ]),
+          collectionPageSchema({
+            path: "/solar",
+            name: "Solar by US state",
+            description:
+              "State-by-state guides to the US solar market. Market size, incentives, net metering, utilities and the installer landscape for all fifty states.",
+            items: states.map((s) => ({ name: `Solar in ${s.name}`, path: stateHref(s.slug) })),
+          }),
+        ]}
       />
       <div aria-hidden className="h-nav-condensed" />
       <TrustStrip />

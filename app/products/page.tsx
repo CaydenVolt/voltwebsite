@@ -7,7 +7,7 @@ import { ProductRow } from "@/components/products/ProductRow";
 import { FinalCTA } from "@/components/sections/FinalCTA";
 import { getAddonServices, getFeaturedAddons, getPublicProducts, productHref } from "@/lib/content/products";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { breadcrumbSchema, pageMetadata } from "@/lib/seo";
+import { breadcrumbSchema, collectionPageSchema, pageMetadata } from "@/lib/seo";
 import { TrustStrip } from "@/components/site/TrustStrip";
 
 export const metadata: Metadata = pageMetadata({
@@ -26,10 +26,22 @@ export default function ProductsPage() {
   return (
     <main className="flex-1">
       <JsonLd
-        data={breadcrumbSchema([
-          { name: "Home", path: "/" },
-          { name: "Products", path: "/products" },
-        ])}
+        data={[
+          breadcrumbSchema([
+            { name: "Home", path: "/" },
+            { name: "Products", path: "/products" },
+          ]),
+          collectionPageSchema({
+            path: "/products",
+            name: "Products",
+            description:
+              "Six products included on the Volt plans, plus separately-sold add-ons: AI lead nurturing, AI booking bot, ChatGPT business optimization, Google Ads management, customer reactivation and automatic referrals.",
+            items: [...products, ...separate, ...listedOnPricing].map((p) => ({
+              name: p.name,
+              path: productHref(p.slug),
+            })),
+          }),
+        ]}
       />
       {/* Clear the fixed bar, which is condensed and solid on every page without a hero */}
       <div aria-hidden className="h-nav-condensed" />

@@ -210,6 +210,61 @@ export function breadcrumbSchema(trail: readonly { name: string; path: string }[
   };
 }
 
+/* ---------------------------------------------- collection hub schema */
+
+/**
+ * CollectionPage + ItemList for any hub page that lists other pages.
+ *
+ * Used on /solar, /resources, /tools, /products and /compare. Before this
+ * helper existed those hubs only emitted a breadcrumb; from Google's
+ * perspective they were pages with no declared relationship to the leaves
+ * they linked to. The ItemList makes the relationship explicit: this page
+ * is a collection, these are its items, in this order. Google uses
+ * ItemList to surface sitelinks under a hub result and to carry list-style
+ * rich results for applicable collections.
+ *
+ * Added 2026-12-01 as part of the next SEO pass after Service schema was
+ * already on the city/state pages themselves.
+ *
+ * Items are passed in as a simple `{ name, path }[]`; the helper resolves
+ * absolute URLs, orders them 1-indexed, and anchors the collection at a
+ * `#collection` id on the hub URL.
+ */
+export function collectionPageSchema({
+  path,
+  name,
+  description,
+  items,
+}: {
+  path: string;
+  name: string;
+  description: string;
+  items: readonly { name: string; path: string }[];
+}) {
+  const url = absolute(path);
+  return {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "@id": `${url}#collection`,
+    url,
+    name,
+    description,
+    isPartOf: { "@id": SITE_ID },
+    inLanguage: "en-US",
+    mainEntity: {
+      "@type": "ItemList",
+      numberOfItems: items.length,
+      itemListOrder: "https://schema.org/ItemListOrderAscending",
+      itemListElement: items.map((item, i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        name: item.name,
+        url: absolute(item.path),
+      })),
+    },
+  };
+}
+
 /* ----------------------------------------- geographic service schema */
 
 /**

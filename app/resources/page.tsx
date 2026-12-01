@@ -5,7 +5,7 @@ import { SectionLabel } from "@/components/ui/SectionLabel";
 import { Reveal } from "@/components/ui/Reveal";
 import { FinalCTA } from "@/components/sections/FinalCTA";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { breadcrumbSchema, pageMetadata } from "@/lib/seo";
+import { breadcrumbSchema, collectionPageSchema, pageMetadata } from "@/lib/seo";
 import { TrustStrip } from "@/components/site/TrustStrip";
 
 export const metadata: Metadata = pageMetadata({
@@ -92,10 +92,19 @@ export default function ResourcesIndex() {
   return (
     <main className="flex-1">
       <JsonLd
-        data={breadcrumbSchema([
-          { name: "Home", path: "/" },
-          { name: "Resources", path: "/resources" },
-        ])}
+        data={[
+          breadcrumbSchema([
+            { name: "Home", path: "/" },
+            { name: "Resources", path: "/resources" },
+          ]),
+          collectionPageSchema({
+            path: "/resources",
+            name: "Solar resources",
+            description:
+              "Cross-state reference pages for installers and homeowners. Net metering by state, state solar tax credits, electric rates, permits, HVHZ, municipal utilities, CCAs and a utility glossary.",
+            items: RESOURCES.map((r) => ({ name: r.title, path: `/resources/${r.slug}` })),
+          }),
+        ]}
       />
       <div aria-hidden className="h-nav-condensed" />
       <TrustStrip />

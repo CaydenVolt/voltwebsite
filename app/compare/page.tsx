@@ -5,7 +5,7 @@ import { SectionLabel } from "@/components/ui/SectionLabel";
 import { Reveal } from "@/components/ui/Reveal";
 import { FinalCTA } from "@/components/sections/FinalCTA";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { breadcrumbSchema, pageMetadata } from "@/lib/seo";
+import { breadcrumbSchema, collectionPageSchema, pageMetadata } from "@/lib/seo";
 import { TrustStrip } from "@/components/site/TrustStrip";
 import {
   comparisonHref,
@@ -29,10 +29,19 @@ export default function CompareIndexPage() {
   return (
     <main className="flex-1">
       <JsonLd
-        data={breadcrumbSchema([
-          { name: "Home", path: "/" },
-          { name: "Compare", path: "/compare" },
-        ])}
+        data={[
+          breadcrumbSchema([
+            { name: "Home", path: "/" },
+            { name: "Compare", path: "/compare" },
+          ]),
+          collectionPageSchema({
+            path: "/compare",
+            name: "Volt compared to other solar tools",
+            description:
+              "Honest side-by-side comparisons of Volt against the CRMs, review platforms, design tools and marketing agencies US solar installers actually weigh.",
+            items: comparisons.map((c) => ({ name: c.title, path: comparisonHref(c.slug) })),
+          }),
+        ]}
       />
       <div aria-hidden className="h-nav-condensed" />
       <TrustStrip />

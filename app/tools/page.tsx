@@ -5,7 +5,7 @@ import { SectionLabel } from "@/components/ui/SectionLabel";
 import { Reveal } from "@/components/ui/Reveal";
 import { FinalCTA } from "@/components/sections/FinalCTA";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { breadcrumbSchema, pageMetadata } from "@/lib/seo";
+import { breadcrumbSchema, collectionPageSchema, pageMetadata } from "@/lib/seo";
 import { TrustStrip } from "@/components/site/TrustStrip";
 import { getTools, getToolsByAudience, toolHref } from "@/lib/content/tools";
 import { pad } from "@/lib/format";
@@ -33,10 +33,19 @@ export default function ToolsIndexPage() {
   return (
     <main className="flex-1">
       <JsonLd
-        data={breadcrumbSchema([
-          { name: "Home", path: "/" },
-          { name: "Tools", path: "/tools" },
-        ])}
+        data={[
+          breadcrumbSchema([
+            { name: "Home", path: "/" },
+            { name: "Tools", path: "/tools" },
+          ]),
+          collectionPageSchema({
+            path: "/tools",
+            name: "Solar calculators and tools",
+            description:
+              "Free calculators for US solar operators. Lead cost, speed to lead, close rate, follow-up ROI, review impact and more.",
+            items: tools.map((t) => ({ name: t.title, path: toolHref(t.slug) })),
+          }),
+        ]}
       />
       <div aria-hidden className="h-nav-condensed" />
       <TrustStrip />
