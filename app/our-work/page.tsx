@@ -6,7 +6,7 @@ import { Reveal } from "@/components/ui/Reveal";
 import { FinalCTA } from "@/components/sections/FinalCTA";
 import { WORKS } from "@/lib/content/our-work";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { breadcrumbSchema, pageMetadata } from "@/lib/seo";
+import { breadcrumbSchema, collectionPageSchema, pageMetadata } from "@/lib/seo";
 import { TrustStrip } from "@/components/site/TrustStrip";
 
 export const metadata: Metadata = pageMetadata({
@@ -20,10 +20,22 @@ export default function OurWorkPage() {
   return (
     <main className="flex-1">
       <JsonLd
-        data={breadcrumbSchema([
-          { name: "Home", path: "/" },
-          { name: "Our work", path: "/our-work" },
-        ])}
+        data={[
+          breadcrumbSchema([
+            { name: "Home", path: "/" },
+            { name: "Our work", path: "/our-work" },
+          ]),
+          collectionPageSchema({
+            path: "/our-work",
+            name: "Our work: real client builds",
+            description:
+              "Real Volt builds for paying clients. Each entry is a live site with the brief it arrived with and the system shipped behind it.",
+            // Entries resolve to the /our-work hub for now; per-build pages
+            // land as the walkthrough videos go up. The schema will pick
+            // them up as soon as `WORKS[].href` becomes available.
+            items: WORKS.map((w) => ({ name: w.name, path: "/our-work" })),
+          }),
+        ]}
       />
       <div aria-hidden className="h-nav-condensed" />
       <TrustStrip />

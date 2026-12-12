@@ -125,6 +125,10 @@ export const SITE = {
     { label: "Compare", href: "/compare" },
     { label: "Tools", href: "/tools" },
     { label: "Solar by state", href: "/solar" },
+    // Resources joined the footer on 2026-12-12. The hub was effectively
+    // orphan from the chrome — only the blog ReadNext bar linked at it —
+    // which was a crawl-weight gift to the 9 aggregator leaves it fronts.
+    { label: "Resources", href: "/resources" },
     { label: "Process", href: "/our-process" },
     { label: "Blog", href: "/blog" },
     { label: "FAQ", href: "/#faq" },

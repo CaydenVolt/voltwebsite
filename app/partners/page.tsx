@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { BasicPage } from "@/components/site/BasicPage";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { PartnerGrid } from "@/components/sections/partners/PartnerGrid";
-import { pageMetadata } from "@/lib/seo";
+import { breadcrumbSchema, collectionPageSchema, pageMetadata } from "@/lib/seo";
 import { PARTNERS } from "@/lib/content/partners";
 
 export const metadata: Metadata = pageMetadata({
@@ -23,6 +24,26 @@ export default function Page() {
       ]}
       links={[{ label: "About Volt", href: "/about" }]}
     >
+      <JsonLd
+        data={[
+          breadcrumbSchema([
+            { name: "Home", path: "/" },
+            { name: "Partners", path: "/partners" },
+          ]),
+          collectionPageSchema({
+            path: "/partners",
+            name: "Platforms Volt builds on",
+            description:
+              "The platforms the Volt system runs on for US solar companies: ad platforms, analytics, messaging, payments and search tools, held behind one login for the operator.",
+            items: PARTNERS.map((p) => ({
+              name: p.name,
+              // Partner entries resolve to the /partners page itself rather
+              // than individual partner pages — the grid lives here.
+              path: "/partners",
+            })),
+          }),
+        ]}
+      />
       <PartnerGrid />
     </BasicPage>
   );

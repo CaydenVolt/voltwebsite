@@ -34,7 +34,7 @@ const USAGE_DEPENDENT_SLUGS = new Set([
 import { pad } from "@/lib/format";
 import { bookingHref } from "@/lib/site";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { breadcrumbSchema, pageMetadata, productSchema } from "@/lib/seo";
+import { absolute, breadcrumbSchema, pageMetadata, productSchema, videoObjectSchema } from "@/lib/seo";
 import { TrustStrip } from "@/components/site/TrustStrip";
 import {
   getAllPages,
@@ -82,6 +82,33 @@ export default async function ProductPage(props: PageProps<"/products/[slug]">) 
             { name: "Products", path: "/products" },
             { name: product.name, path: productHref(product.slug) },
           ]),
+          /* VideoObject when the product's primary media is an actual
+             walkthrough or short clip. Added 2026-12-12: seven commercial
+             product pages carry real MP4 demos but shipped no video
+             rich-result signal, which left Google blind to the content of
+             the page's most eye-catching asset. Short clips (kind
+             "clip") get the schema too — Google uses VideoObject on hover
+             loops for the video carousel, even when `duration` is low. */
+          ...(product.media.kind === "video" || product.media.kind === "clip"
+            ? [
+                videoObjectSchema({
+                  pageUrl: absolute(productHref(product.slug)),
+                  slug: product.slug,
+                  name: `${product.name} walkthrough`,
+                  description: product.intro,
+                  thumbnailUrl: absolute(product.media.poster),
+                  contentUrl: absolute(product.media.src),
+                  // The product video files were committed together in the
+                  // early builds of the product pages, so this ISO date is
+                  // the floor of the walkthrough asset ages and is honest
+                  // enough for Google's uploadDate requirement. If a video
+                  // is swapped for a new cut, the file's git mtime bumps
+                  // but this date is what the schema claims — update if a
+                  // major re-shoot ships.
+                  uploadDate: "2026-09-30",
+                }),
+              ]
+            : []),
         ]}
       />
       <div aria-hidden className="h-nav-condensed" />

@@ -1,17 +1,27 @@
 import type { Metadata } from "next";
 import { BasicPage } from "@/components/site/BasicPage";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { LEGAL } from "@/lib/content/legal";
+import { breadcrumbSchema, pageMetadata } from "@/lib/seo";
 
 /* The email is the same address the legal documents take notices at, read
    from lib/content/legal.ts so there is one place to change it. No phone
    number and no office hours yet: LEGAL.phone is empty, and a number nobody
    answers is worse than no number. */
 
-export const metadata: Metadata = {
+/**
+ * Metadata routes through `pageMetadata()` on 2026-12-12 so this page
+ * carries the same canonical / languages.en-US / x-default / OpenGraph /
+ * Twitter card shape every other commercial page has. The hand-rolled
+ * two-field version left it without the US-audience signal and without a
+ * social card.
+ */
+export const metadata: Metadata = pageMetadata({
   title: "Contact Volt",
   description:
     "Talk to Volt about the sales system for your solar company. Book a 20-minute call, or email us.",
-};
+  path: "/contact",
+});
 
 export default function Page() {
   return (
@@ -30,6 +40,13 @@ export default function Page() {
         { label: `Email ${LEGAL.email}`, href: `mailto:${LEGAL.email}` },
         { label: "See the price", href: "/pricing" },
       ]}
-    />
+    >
+      <JsonLd
+        data={breadcrumbSchema([
+          { name: "Home", path: "/" },
+          { name: "Contact", path: "/contact" },
+        ])}
+      />
+    </BasicPage>
   );
 }

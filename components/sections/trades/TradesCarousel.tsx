@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { motion } from "motion/react";
 import { CarouselArrows } from "@/components/ui/CarouselArrows";
 import { useBelt } from "@/lib/hooks/useBelt";
@@ -53,13 +54,19 @@ export function TradesCarousel({ trades }: { trades: readonly TradeCard[] }) {
                   <figure className="border border-rule bg-bone text-ink">
                     <div className="aspect-[3/2] overflow-hidden bg-bone-deep">
                       {trade.src && (
-                        /* eslint-disable-next-line @next/next/no-img-element */
-                        <img
+                        /* Routes through next/image on 2026-12-12 (was raw
+                           img). Trade photos are 3:2 at 416×278 at lg,
+                           smaller at sm; the optimizer serves AVIF/WebP at
+                           the right breakpoint via `sizes`. Belt copies
+                           dedupe at the HTTP cache layer. */
+                        <Image
                           src={trade.src}
                           alt={trade.alt}
+                          width={416}
+                          height={278}
+                          sizes="(min-width: 1024px) 26rem, (min-width: 640px) 22rem, 18rem"
                           draggable={false}
                           loading="lazy"
-                          decoding="async"
                           className="h-full w-full object-cover"
                         />
                       )}
