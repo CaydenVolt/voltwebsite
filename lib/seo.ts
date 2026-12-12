@@ -159,30 +159,39 @@ export function productSchema(product: ProductPage) {
 }
 
 /**
- * One Product+Offer per plan. On 2026-12-01 this replaced the single
- * `Offer` entry that only published the Core plan: the pricing page now
- * carries three plans (Basic $150, Core $297, Leadflow $500 + fee), and
- * only publishing one of them left the other two invisible to Google
- * Shopping, merchant listings and the AI answer engines that lean on
- * Product/Offer pairs to price-compare SaaS.
+ * One Service+Offer per plan.
  *
- * Each plan emits as a `Product` whose `offers` is the monthly rate as a
- * `UnitPriceSpecification`. Lead Generation (the plan that has a
- * `performanceFee`) also carries a short string in the offer description
- * naming the per-booked-appointment fee and the client-funded lead budget,
- * so a parser summarising the plan does not quote the base price as if it
- * were the whole price.
+ * History:
+ * 2026-12-01 — introduced as three `Product` entities to replace the
+ *   single legacy `Offer` on /pricing, so Basic, Core and Leadflow all
+ *   appeared in Shopping / merchant listings / AI answer engines.
+ * 2026-12-12 — switched from `Product` to `Service`. Google Search Console
+ *   flagged the Products as missing Merchant Listings fields (`image`,
+ *   `shippingDetails`, `hasMerchantReturnPolicy`, a resolved `brand`,
+ *   plus Product-snippet fields `aggregateRating`/`review`). Those fields
+ *   are for physical goods; Volt sells a monthly service subscription.
+ *   Service is the Schema.org type Google explicitly documents for
+ *   SaaS-style offerings, carries the same nested `offers`, and does not
+ *   trigger merchant-listing eligibility, so the GSC warnings go away by
+ *   construction rather than by inventing shipping policies for software.
+ *
+ * `image` is still carried (the brand mark at /icon.png) because the
+ *   price-snippet rich result is still eligible on Service, and the image
+ *   field is cheap. Deliberately NOT emitting `aggregateRating` or `review`
+ *   — Volt has one real Google review on record, and single-review ratings
+ *   are explicitly discouraged by the house content rule against inventing
+ *   proof.
  */
 export function planOfferSchemas() {
-  return PLANS.map((plan) => productForPlan(plan));
+  return PLANS.map((plan) => serviceForPlan(plan));
 }
 
-/** Single-plan variant for callers that want one plan's Product entity. */
+/** Single-plan variant for callers that want one plan's Service entity. */
 export function planOfferSchema(plan: Plan = PLAN) {
-  return productForPlan(plan);
+  return serviceForPlan(plan);
 }
 
-function productForPlan(plan: Plan) {
+function serviceForPlan(plan: Plan) {
   const url = absolute("/pricing");
   const baseDescription =
     plan.subheading ??
@@ -194,12 +203,19 @@ function productForPlan(plan: Plan) {
     : "";
   return {
     "@context": "https://schema.org",
-    "@type": "Product",
+    "@type": "Service",
     "@id": `${url}#plan-${plan.id}`,
     name: `${SITE.name} ${plan.name}`,
     description: `${baseDescription}${extra}`,
-    brand: { "@id": ORG_ID },
+    serviceType: "Solar marketing and sales system subscription",
+    provider: { "@id": ORG_ID },
+    image: absolute("/icon.png"),
     url,
+    areaServed: US_COUNTRY,
+    audience: {
+      "@type": "BusinessAudience",
+      audienceType: "Solar companies",
+    },
     offers: {
       "@type": "Offer",
       "@id": `${url}#offer-${plan.id}`,
