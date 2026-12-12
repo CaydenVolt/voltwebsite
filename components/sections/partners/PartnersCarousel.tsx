@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { motion } from "motion/react";
 import { useBelt } from "@/lib/hooks/useBelt";
 
@@ -39,10 +40,16 @@ export function PartnersCarousel({ partners }: { partners: readonly PartnerTile[
               <li key={partner.name} className="w-40 shrink-0 lg:w-48">
                 <div className="flex h-20 items-center justify-center">
                   {partner.mark && (
-                    /* eslint-disable-next-line @next/next/no-img-element */
-                    <img
+                    /* Routes through next/image on 2026-12-12 (same reason
+                       as PartnerGrid). Carousel copies each mark N times
+                       across the belt, but next/image dedupes identical
+                       URLs at the browser level so the extra copies share
+                       the optimizer response. */
+                    <Image
                       src={partner.mark}
-                      alt=""
+                      alt={`${partner.name} logo`}
+                      width={192}
+                      height={56}
                       draggable={false}
                       loading="lazy"
                       className="h-12 w-auto max-w-full object-contain lg:h-14"

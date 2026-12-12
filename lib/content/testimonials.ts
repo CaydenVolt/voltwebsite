@@ -26,6 +26,20 @@ export interface Testimonial {
   quote: string;
   /** Rating out of 5. Only ever as high as what the client actually gave. */
   rating: 1 | 2 | 3 | 4 | 5;
+  /**
+   * ISO date the clip was first published on the site. Used for Review and
+   * VideoObject structured data on /testimonials. Optional; the schema
+   * helpers fall back gracefully.
+   */
+  datePublished?: string;
+  /**
+   * Video duration in ISO 8601 (e.g. "PT1M3S" for 1 min 3 sec). Used for
+   * VideoObject.duration. Measured from the exported mp4 with ffprobe.
+   */
+  durationIso?: string;
+  /** Video dimensions, for completeness in VideoObject. */
+  width?: number;
+  height?: number;
 }
 
 export const TESTIMONIALS: readonly Testimonial[] = [
@@ -35,6 +49,10 @@ export const TESTIMONIALS: readonly Testimonial[] = [
     videoSrc: "/testimonials/lai-yirong.mp4",
     poster: "/testimonials/lai-yirong.jpg",
     rating: 5,
+    datePublished: "2026-10-20",
+    durationIso: "PT1M3S",
+    width: 1920,
+    height: 1080,
     // Three sentences lifted directly from the clip (00:00:29 to 00:01:00),
     // trimmed for the card without changing what the client actually said.
     quote:

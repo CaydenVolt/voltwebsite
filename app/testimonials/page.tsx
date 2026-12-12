@@ -6,7 +6,13 @@ import { Stars } from "@/components/ui/Stars";
 import { FinalCTA } from "@/components/sections/FinalCTA";
 import { TESTIMONIALS } from "@/lib/content/testimonials";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { breadcrumbSchema, pageMetadata } from "@/lib/seo";
+import {
+  absolute,
+  breadcrumbSchema,
+  pageMetadata,
+  reviewSchema,
+  videoObjectSchema,
+} from "@/lib/seo";
 import { TrustStrip } from "@/components/site/TrustStrip";
 
 export const metadata: Metadata = pageMetadata({
@@ -18,14 +24,45 @@ export const metadata: Metadata = pageMetadata({
 
 export default function TestimonialsPage() {
   const items = TESTIMONIALS;
+  const pageUrl = absolute("/testimonials");
+
+  /**
+   * One Review + one VideoObject per testimonial. Kept as individual
+   * entities rather than an AggregateRating because a single-review
+   * aggregate is thin schema and the house rule against invented proof
+   * forbids padding it.
+   */
+  const testimonialSchemas = items.flatMap((t) => [
+    reviewSchema({
+      pageUrl,
+      slug: t.slug,
+      authorName: t.name,
+      body: t.quote,
+      rating: t.rating,
+      datePublished: t.datePublished,
+    }),
+    videoObjectSchema({
+      pageUrl,
+      slug: t.slug,
+      name: `Client testimonial: ${t.name}`,
+      description: t.quote,
+      thumbnailUrl: absolute(t.poster ?? t.videoSrc),
+      contentUrl: absolute(t.videoSrc),
+      uploadDate: t.datePublished ?? "2026-10-20",
+      durationIso: t.durationIso,
+    }),
+  ]);
 
   return (
     <main className="flex-1">
       <JsonLd
-        data={breadcrumbSchema([
-          { name: "Home", path: "/" },
-          { name: "Testimonials", path: "/testimonials" },
-        ])}
+        data={[
+          breadcrumbSchema([
+            { name: "Home", path: "/" },
+            { name: "Testimonials", path: "/testimonials" },
+          ]),
+          ...testimonialSchemas,
+        ]}
       />
       <div aria-hidden className="h-nav-condensed" />
       <TrustStrip />

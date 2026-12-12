@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { Section } from "@/components/ui/Section";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { Reveal } from "@/components/ui/Reveal";
@@ -45,10 +46,18 @@ export function PartnerGrid() {
             >
               <div className="flex h-14 items-center justify-center">
                 {partner.mark ? (
-                  /* eslint-disable-next-line @next/next/no-img-element */
-                  <img
+                  /* Routes through next/image on 2026-12-12 (was raw img).
+                     SVG files pass through the optimizer unchanged; the PNG
+                     logos (ahrefs, googlebusiness, openai, localfalcon,
+                     keywordseverywhere) get served as AVIF or WebP at the
+                     target display width. Explicit width/height = 192×56
+                     is the max display size; CSS below still owns the
+                     actual render dimensions. */
+                  <Image
                     src={partner.mark}
-                    alt=""
+                    alt={`${partner.name} logo`}
+                    width={192}
+                    height={56}
                     loading="lazy"
                     className="h-12 w-auto max-w-full object-contain lg:h-14"
                   />

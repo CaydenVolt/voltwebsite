@@ -270,6 +270,102 @@ export function breadcrumbSchema(trail: readonly { name: string; path: string }[
   };
 }
 
+/* --------------------------------------------- testimonial / review */
+
+/**
+ * Review schema for a client testimonial.
+ *
+ * `itemReviewed` points at the Organization @id, so the review carries a
+ * claim about Volt as an entity rather than a claim about a page. Google's
+ * review-snippet eligibility requires `author` to be a real person and the
+ * `itemReviewed` to resolve to a named entity; both are satisfied here.
+ *
+ * Added 2026-12-12. The house rule against inventing proof is honoured by
+ * this helper existing but the calling code emitting one entry per real
+ * testimonial in TESTIMONIALS — no synthetic reviews, no AggregateRating
+ * on a single-review sample.
+ */
+export function reviewSchema({
+  pageUrl,
+  slug,
+  authorName,
+  body,
+  rating,
+  datePublished,
+}: {
+  pageUrl: string;
+  slug: string;
+  authorName: string;
+  body: string;
+  rating: 1 | 2 | 3 | 4 | 5;
+  datePublished?: string;
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Review",
+    "@id": `${pageUrl}#review-${slug}`,
+    itemReviewed: { "@id": ORG_ID },
+    author: { "@type": "Person", name: authorName },
+    reviewBody: body,
+    reviewRating: {
+      "@type": "Rating",
+      ratingValue: rating,
+      bestRating: 5,
+      worstRating: 1,
+    },
+    publisher: { "@id": ORG_ID },
+    ...(datePublished ? { datePublished } : {}),
+  };
+}
+
+/**
+ * VideoObject schema for an on-site video.
+ *
+ * Gives Google the structured fields the Video rich result needs: `name`,
+ * `description`, `thumbnailUrl` and `uploadDate` are required; `duration`
+ * (ISO 8601) and `contentUrl` are strongly recommended. Both are supplied
+ * when known.
+ *
+ * Used for the client testimonial video on /testimonials. The VSL videos
+ * on /video-vsl are NOT emitted through this helper — that page is
+ * unlisted (noindex, nofollow, disallowed in robots.txt), so emitting
+ * structured data on it would waste a crawl and would not have anywhere
+ * to appear anyway.
+ */
+export function videoObjectSchema({
+  pageUrl,
+  slug,
+  name,
+  description,
+  thumbnailUrl,
+  contentUrl,
+  uploadDate,
+  durationIso,
+}: {
+  pageUrl: string;
+  slug: string;
+  name: string;
+  description: string;
+  thumbnailUrl: string;
+  contentUrl?: string;
+  uploadDate: string;
+  durationIso?: string;
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "VideoObject",
+    "@id": `${pageUrl}#video-${slug}`,
+    name,
+    description,
+    thumbnailUrl,
+    uploadDate,
+    publisher: { "@id": ORG_ID },
+    ...(contentUrl ? { contentUrl } : {}),
+    ...(durationIso ? { duration: durationIso } : {}),
+    inLanguage: "en-US",
+  };
+}
+
 /* ------------------------------------------- calculator / tool schema */
 
 /**
